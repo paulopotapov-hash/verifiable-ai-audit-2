@@ -1,0 +1,23 @@
+# Deliberately minimal: this containerizes the API service only. Postgres,
+# Redis, and Prometheus are NOT included here because nothing in this
+# repo uses them yet (see docs/ARCHITECTURE.md Section 7 -- "deferred,
+# not built" for exactly why). Adding services with nothing real for them
+# to do is the scope-creep this project has explicitly tried to avoid.
+# When one of those becomes real (see docs/ARCHITECTURE.md's
+# recommendation list), add it here alongside the code that uses it, not
+# before.
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      AUDIT_LOG_PATH: /data/audit.jsonl
+      AUDIT_RECEIPTS_PATH: /data/receipts.jsonl
+      AUDIT_CHAIN_PATH: /data/chain.jsonl
+      AUDIT_DLQ_PATH: /data/dead_letters.jsonl
+    volumes:
+      - audit-data:/data
+
+volumes:
+  audit-data:

@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check audit tests api verify.py demo.py scripts --line-length=120
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Run demo (smoke test)
+        run: python demo.py
+
+      - name: Build Docker image
+        run: docker build -t verifiable-ai-audit:ci .
